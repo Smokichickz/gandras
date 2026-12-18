@@ -514,6 +514,34 @@ body{background:transparent}
 .mic{background:linear-gradient(135deg,#8c8ff5,#a86cf6);color:#fff}
 .prof .av{background:rgba(255,184,107,.25)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.tiles{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));width:min(100%,600px)}
+.revrow{display:flex;align-items:center;gap:12px;margin-bottom:10px}.revrow b{font-size:40px;line-height:1;color:var(--peri2)}.revrow span{color:var(--mute);font-size:15px;line-height:1.3}
+.wfseg{margin-bottom:4px}
+.wd{position:relative}.wd .sbar{display:block;height:6px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}.wd .sbar i{display:block;height:100%;border-radius:4px;background:var(--coral)}
+.wd .sbar.m i{background:#ffb547}.wd .sbar.s i{background:var(--lime2)}
+.duetag{position:absolute;top:6px;right:8px;font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--peri2);border-radius:8px;padding:1px 7px}
+.week i.f{background:#4fb3ff;border-color:#4fb3ff;color:#fff;font-style:normal}
+.report{display:grid;gap:16px}
+.rhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}.rhead b{font-size:30px;display:block;line-height:1}.rhead span{color:var(--mute);font-size:15px}
+.rhead em{font-style:normal;font-weight:800;font-size:15px}.rhead em.up{color:var(--lime2)}.rhead em.down{color:var(--coral)}
+.bars{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:170px;align-items:end}
+.bars div{display:grid;grid-template-rows:auto 1fr auto;height:100%;justify-items:center;gap:4px;min-width:0}
+.bars div span{font-size:13px;font-weight:800;color:var(--mute);align-self:end}
+.bars i{width:min(100%,38px);border-radius:10px 10px 4px 4px;background:var(--peri);align-self:end;min-height:4px}
+.bars div.t i{background:var(--lime2)}.bars small{font-size:13px;font-weight:700;color:var(--mute)}
+.bars hr{position:absolute;left:0;right:0;border:0;border-top:2px dashed var(--line);margin:0;pointer-events:none}
+.rstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.rstats div{background:var(--soft);border-radius:14px;padding:10px 12px}.rstats b{font-size:22px;display:block}.rstats span{font-size:14px;color:var(--mute)}
+.rwords{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.rwords small{display:block;font-weight:800;color:var(--mute);margin-bottom:6px}
+.chip{border:2px solid var(--line);border-radius:999px;padding:3px 12px;margin:0 6px 6px 0;font-weight:700;background:var(--bg)}
+.shop{display:grid;gap:12px}.sitem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center}
+.sitem b{display:block;font-size:18px}.sitem span{color:var(--mute);font-size:15px;line-height:1.3;display:block}
+.sic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--c);color:#fff}.sic svg{width:30px;height:30px}
+.sitem .btn{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.sitem .btn svg{width:20px;height:20px}
+.shopbal{float:right;display:inline-flex;align-items:center;gap:4px;font-size:19px}.shopbal svg{width:24px;height:24px}
+.set .sub{display:block;color:var(--mute);font-size:14px;font-weight:400;max-width:360px}
+.set input[type=time]{border:2px solid var(--line);border-radius:12px;padding:4px 10px;min-height:44px;font:inherit;background:var(--bg);color:inherit}
 </style>
 </head>
 <body>
@@ -705,18 +733,18 @@ const art=p=>p.startsWith('#')?`<span class="art"><span class="sw" style="backgr
 
 /* =============== STATE =============== */
 const KEY='gandras-ml-lt-v1';
-const D={lang:'en',done:0,xp:0,streak:0,best:0,last:'',goal:30,hearts:5,amber:20,mistakes:[],learned:{},hi:{speed:0,tf:0,mem:0},days:[],perfects:0,sound:true,music:true,q:{}};
+const D={lang:'en',done:0,xp:0,streak:0,best:0,last:'',goal:30,hearts:5,amber:20,mistakes:[],learned:{},hi:{speed:0,tf:0,mem:0},days:[],perfects:0,sound:true,music:true,q:{},srs:{},hist:{},freeze:0,frozen:[],boost:0,rem:'19:00'};
 let S=JSON.parse(JSON.stringify(D));
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S=Object.assign(S,v)}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function fixDay(){
   if(S.q.date!==day()){S.q={date:day(),xp:0,lessons:0,perfect:0,games:0,practice:0,claimed:[],chest:false};S.hearts=5}
-  if(S.last&&S.last!==day()&&S.last!==day(-1))S.streak=0;
+  if(S.last&&S.last!==day()&&S.last!==day(-1))useFreeze();
 }
 function addXP(n){
-  fixDay();
+  fixDay();if(Date.now()<(S.boost||0))n*=2;hist().xp+=n;
   if(S.last!==day()){S.streak=S.last===day(-1)?S.streak+1:1;S.last=day();if(!S.days.includes(day()))S.days.push(day());S.days=S.days.slice(-60)}
-  S.best=Math.max(S.best||0,S.streak);S.xp+=n;S.q.xp+=n;save();
+  S.best=Math.max(S.best||0,S.streak);S.xp+=n;S.q.xp+=n;save();return n;
 }
 const unlockedUnits=()=>Math.min(U.length,(S.done/PER|0)+1);
 const poolWords=()=>U.slice(0,unlockedUnits()).flatMap(u=>u.w);
@@ -998,14 +1026,15 @@ function pLearn(){
     <div class="ubar"><div><small>${X('Unit','യൂണിറ്റ്')} ${i+1}</small><b>${esc(M(u))}</b></div><span class="lt">${esc(u.lt)}</span></div>
     <div class="nodes">${i%2===0?mascot('mascot deco','left:4%'):''}${[0,1,2,3].map(j=>{const n=i*PER+j,st=n<S.done?'ok':n===S.done?'cur':'lock';
       return `<button class="node ${st}" data-u="${i}" data-j="${j}" style="transform:translateX(${off[j]}px)" aria-label="${X('Unit','യൂണിറ്റ്')} ${i+1}, ${X('lesson','പാഠം')} ${j+1}">${st==='cur'?'<span class="bubble">'+(n===0?X('Start','തുടങ്ങാം'):X('Continue','ഇവിടെ നിന്ന്'))+'</span>':''}${st==='lock'?I.lock:st==='ok'?I.check:j===3?I.trophy:I.star}</button>`}).join('')}</div></section>`).join('');
-  $('page').innerHTML=`<div class="learn"><aside class="rail">${wStreak()}${wGoal()}${wQuests()}${wWord()}</aside><div>${path}</div></div>`;
+  $('page').innerHTML=`<div class="learn"><aside class="rail">${wStreak()}${wGoal()}${wReview()}${wQuests()}${wWord()}</aside><div>${path}</div></div>`;
 }
 /* ---------- practice ---------- */
 function pPractice(){
   findVoice();const nm=S.mistakes.length;
   $('page').innerHTML=`<div class="ph">${mascot()}<div><h1>${X('Practice','പരിശീലനം')}</h1><p>${X('Practice never costs hearts — and every session earns one back.','പരിശീലനത്തിൽ ഹൃദയം നഷ്ടമാകില്ല — ഓരോ സെഷനും +1 ഹൃദയം തിരികെ കിട്ടും.')}</p></div></div>
   <div class="grid2">
-   <button class="tile big" data-pr="mix" style="--c:var(--lime);--c2:var(--lime2);--ct:var(--navy)"><span class="bubbleic">${I.redo}</span><div><b>${X('Quick review','വേഗത്തിലുള്ള പുനരവലോകനം')}</b><span>${X('A short mixed session of words you have learned','പഠിച്ച വാക്കുകൾ കലർത്തി ഒരു ചെറിയ സെഷൻ')}</span><em>+10 XP · +1 ${X('heart','ഹൃദയം')}</em></div></button>
+   <button class="tile big" data-pr="smart" style="--c:var(--peri);--c2:var(--peri2)" ${Object.keys(S.srs||{}).length||learnedCount()?'':'disabled'}><span class="bubbleic">${I.target}</span><div><b>${X('Smart review','സ്മാർട്ട് റിവ്യൂ')}</b><span>${(n=>n?X(n+(n===1?' word is':' words are')+' fading — Gandras picks the ones you need most',n+' വാക്കുകൾ മങ്ങുന്നു — ഏറ്റവും ആവശ്യമുള്ളവ Gandras തിരഞ്ഞെടുക്കും'):X('Nothing due — practise your weakest words anyway','ഇന്ന് ഒന്നുമില്ല — ദുർബലമായ വാക്കുകൾ പരിശീലിക്കാം'))(dueWords().length)}</span><em>+10 XP · +5 ${X('amber','ആമ്പർ')}</em></div></button>
+   <button class="tile" data-pr="mix" style="--c:var(--lime);--c2:var(--lime2);--ct:var(--navy)"><span class="bubbleic">${I.redo}</span><div><b>${X('Quick review','വേഗത്തിലുള്ള പുനരവലോകനം')}</b><span>${X('A short mixed session of words you have learned','പഠിച്ച വാക്കുകൾ കലർത്തി ഒരു ചെറിയ സെഷൻ')}</span><em>+10 XP · +1 ${X('heart','ഹൃദയം')}</em></div></button>
    <button class="tile" data-pr="mist" style="--c:var(--coral);--c2:#e04f4f" ${nm?'':'disabled'}><span class="bubbleic">${I.target}</span><div><b>${X('Fix mistakes','തെറ്റുകൾ തിരുത്തുക')}</b><span>${nm?X(nm+' words to review',nm+' വാക്കുകൾ വീണ്ടും പഠിക്കാനുണ്ട്'):X('No mistakes yet — nice!','തെറ്റുകളൊന്നുമില്ല — കൊള്ളാം!')}</span></div></button>
    <button class="tile big" data-pr="speak" style="--c:var(--navy);--c2:#000;--ct:var(--lime)"><span class="bubbleic">${I.mic}</span><div><b>${X('Speaking practice','സംസാര പരിശീലനം')}</b><span>${micOK()?X('Say real sentences out loud, record yourself and get word-by-word feedback','വാക്യങ്ങൾ ഉറക്കെ പറയൂ — Gandras കേട്ട് ഓരോ വാക്കിനും സ്കോർ തരും'):X('Listen, repeat out loud, compare. Voice scoring works in the Claude desktop app or Chrome on a computer','കേൾക്കുക, ഉറക്കെ ആവർത്തിക്കുക. വോയ്‌സ് സ്കോറിംഗ് കമ്പ്യൂട്ടറിലെ Claude ആപ്പിലോ Chrome-ലോ ലഭിക്കും')}</span><em>+10 XP</em></div></button>
    <button class="tile" data-pr="listen" style="--c:var(--peri);--c2:var(--peri2)" ${hasVoice()?'':'disabled'}><span class="bubbleic">${I.ear}</span><div><b>${X('Listening','കേൾക്കൽ പരിശീലനം')}</b><span>${hasVoice()?X('Hear a word and pick its meaning','കേട്ട് അർത്ഥം കണ്ടെത്തുക'):X('Voice is loading or unavailable here','ശബ്ദം ഇവിടെ ലഭ്യമല്ല')}</span></div></button>
@@ -1013,9 +1042,7 @@ function pPractice(){
   </div>
   <h2 class="sec">${X('Phrasebook','വാക്യപുസ്തകം')}</h2>
   <div class="phr">${U.slice(0,unlockedUnits()).flatMap(u=>u.s).map(p=>`<div class="card row"><div><b>${esc(p.lt)}</b><span>${esc(M(p))} · ${esc(ml()?pm(p.lt):pe(p.lt))}</span></div><button class="spk sm" data-say="${esc(p.lt)}" aria-label="${X('Listen','കേൾക്കുക')}">${I.spk}</button><button class="spk sm slow" data-say="${esc(p.lt)}" data-slow="1" aria-label="${X('Listen slowly','പതുക്കെ കേൾക്കുക')}">${I.turtle}</button></div>`).join('')}</div>
-  <h2 class="sec">${X('My words','എന്റെ വാക്കുകൾ')} · ${learnedCount()} / ${ALL.length}</h2>
-  <div class="words">${ALL.map(w=>{const c=S.learned[w.lt]||0;return `<button class="wd ${c?'':'new'}" data-say="${esc(w.lt)}"><b>${esc(w.lt)}</b><span>${esc(M(w))}</span><span class="dots">${[1,2,3,4].map(k=>`<i class="${c>=k*2-1?'f':''}"></i>`).join('')}</span></button>`}).join('')}</div>
-  <p class="note">${X('Tap a word to hear it · green bars show how often you got it right','ഓരോ വാക്കിലും തൊട്ടാൽ ഉച്ചാരണം കേൾക്കാം · പച്ച വരകൾ = എത്ര തവണ ശരിയാക്കി')}</p>`;
+  ${wordsSection()}`;
 }
 /* ---------- games ---------- */
 function pGames(){
@@ -1033,12 +1060,12 @@ function pQuests(){
   <div class="qlist">${qs.map(q=>{const d=q.n>=q.max,cl=S.q.claimed.includes(q.id);return `<div class="card quest"><span style="color:${q.c}">${ic(q.ic,'qi')}</span><div><p>${esc(q.t)}</p><div class="pbar"><i style="width:${Math.min(1,q.n/q.max)*100}%"></i><small>${Math.min(q.n,q.max)} / ${q.max}</small></div></div>${cl?`<span class="done-t">${ic(I.check)}${X('Claimed','നേടി')}</span>`:`<button class="btn sm ${d?'gold':''}" data-claim="${q.id}" ${d?'':'disabled'}>+10</button>`}</div>`}).join('')}</div>
   <h2 class="sec">${X('Reward chest','സമ്മാനപ്പെട്ടി')}</h2>
   <div class="card chestcard">${CHEST(S.q.chest)}<div style="flex:1"><b>${S.q.chest?X("Today's chest is open!",'ഇന്നത്തെ പെട്ടി തുറന്നു!'):all?X('Chest ready!','പെട്ടി തയ്യാർ!'):X('Finish every quest to open it','എല്ലാ ദൗത്യങ്ങളും കഴിഞ്ഞാൽ തുറക്കാം')}</b><span>${S.q.chest?X('New quests arrive tomorrow','നാളെ പുതിയ ദൗത്യങ്ങൾ വരും'):X('30 amber prize','30 ആമ്പർ സമ്മാനം')}</span></div>${S.q.chest?'':`<button class="btn sm" id="chest" ${all?'':'disabled'}>${X('Open','തുറക്കുക')}</button>`}</div>
-  <h2 class="sec">${X('What is amber for?','ആമ്പർ എന്തിന്?')}</h2><div class="card">${X(`When your hearts run out, spend ${REFILL} amber to refill them all. You have`,`ഹൃദയങ്ങൾ തീർന്നാൽ ${REFILL} ആമ്പർ കൊടുത്ത് എല്ലാം നിറയ്ക്കാം. നിങ്ങളുടെ കയ്യിൽ`)} <b style="color:var(--am)">${S.amber}</b> ${X('amber.','ആമ്പർ.')}</div>`;
+  ${shopSection()}`;
 }
 /* ---------- profile ---------- */
 function pProfile(){
   const wk=X('Sun Mon Tue Wed Thu Fri Sat','ഞാ തി ചൊ ബു വ്യാ വെ ശ').split(' ');
-  const days=[...Array(7)].map((_,k)=>{const o=k-6,d=new Date();d.setDate(d.getDate()+o);const key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();return {l:wk[d.getDay()],y:S.days.includes(key),t:o===0}});
+  const days=[...Array(7)].map((_,k)=>{const o=k-6,d=new Date();d.setDate(d.getDate()+o);const key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();return {l:wk[d.getDay()],y:S.days.includes(key),f:(S.frozen||[]).includes(key),t:o===0}});
   const bs=BADGES();
   $('page').innerHTML=`<div class="prof"><div class="av">${mascot('','width:90px')}</div><div><h1>focusrobin</h1><p>${X('Lithuanian learner','ലിത്വാനിയൻ പഠിതാവ്')} · ${X('Unit','യൂണിറ്റ്')} ${unlockedUnits()} / ${U.length}</p></div></div>
   ${vibeCard()}
@@ -1049,7 +1076,8 @@ function pProfile(){
    <div class="card kpi"><span class="c-am">${ic(I.am)}</span><div><b>${S.amber}</b><span>${X('Amber','ആമ്പർ')}</span></div></div>
   </div>
   <h2 class="sec">${X('This week','ഈ ആഴ്ച')}</h2>
-  <div class="card week">${days.map(d=>`<div><i class="${d.y?'y':d.t?'t':''}">${d.y?I.fire:''}</i>${d.l}</div>`).join('')}</div>
+  <div class="card week">${days.map(d=>`<div><i class="${d.y?'y':d.f?'f':d.t?'t':''}">${d.y?I.fire:d.f?'❄':''}</i>${d.l}</div>`).join('')}</div>
+  ${weekReport()}
   <h2 class="sec">${X('Achievements','നേട്ടങ്ങൾ')} · ${bs.filter(b=>b.ok).length} / ${bs.length}</h2>
   <div class="badges">${bs.map(b=>`<div class="card badge ${b.ok?'':'off'} ${b.c}"><div class="bd">${b.ok?b.ic:I.lock}</div><b>${esc(b.t)}</b><span>${esc(b.d)}</span></div>`).join('')}</div>
   <h2 class="sec">${X('Settings','ക്രമീകരണങ്ങൾ')}</h2>
@@ -1058,9 +1086,10 @@ function pProfile(){
    <div class="set"><b>${X('Daily goal','ദിവസ ലക്ഷ്യം')}</b><div class="seg">${[10,20,30,50].map(g=>`<button data-goal="${g}" class="${S.goal===g?'on':''}">${g} XP</button>`).join('')}</div></div>
    <div class="set"><b>${X('Background music','പശ്ചാത്തല സംഗീതം')}</b><div class="seg"><button data-mus="1" class="${S.music?'on':''}">${X('On','ഓൺ')}</button><button data-mus="0" class="${S.music?'':'on'}">${X('Off','ഓഫ്')}</button></div></div>
    <div class="set"><b>${X('Sound effects','ശബ്ദ ഇഫക്റ്റുകൾ')}</b><div class="seg"><button data-snd="1" class="${S.sound?'on':''}">${X('On','ഓൺ')}</button><button data-snd="0" class="${S.sound?'':'on'}">${X('Off','ഓഫ്')}</button></div></div>
+${extraSettings()}
    <div class="set"><b>${X('Erase all progress','എല്ലാ പുരോഗതിയും മായ്ക്കുക')}</b><button class="btn sm red" id="reset">${X('Reset','പുനഃസജ്ജമാക്കുക')}</button></div>
   </div>
-  <p class="note">${X('Progress is saved in this browser only','പുരോഗതി ഈ ബ്രൗസറിൽ മാത്രം സൂക്ഷിക്കുന്നു')}</p>
+  <p class="note">${X('Progress is saved on this device only — use Backup to keep a copy','പുരോഗതി ഈ ഉപകരണത്തിൽ മാത്രം — ബാക്കപ്പ് ഉപയോഗിച്ച് പകർപ്പ് സൂക്ഷിക്കൂ')}</p>
   <p class="note">${X('Lithuanian voice: AI-generated with “Reginutė” (lt_LT-reginute1-medium) by RobertasTa, trained on the LIEPA corpus of Vilnius University — licensed','Lithuanian voice: AI-generated with “Reginutė” (lt_LT-reginute1-medium) by RobertasTa, trained on the LIEPA corpus of Vilnius University — licensed')} <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>`;
 }
 
@@ -1103,6 +1132,7 @@ function genPath(ui,j){
   return q;
 }
 function genPractice(kind){
+  if(kind==='smart')return genSmart();
   const pool=poolWords();
   if(kind==='mist'){const ws=S.mistakes.map(l=>BYLT[l]).filter(Boolean).slice(0,8);return shuf(ws.flatMap(w=>[{t:'mean',w,pool},{t:w.p?'pic':'say',w,pool}])).slice(0,12)}
   if(kind==='speak'){const its=U.slice(0,unlockedUnits()).flatMap(u=>u.s.concat(u.w.filter(w=>w.lt.includes(' '))));return shuf(its.length>=4?its:ALL.slice(0,8)).slice(0,8).map(it=>({t:'speak',it}))}
@@ -1113,7 +1143,7 @@ function genPractice(kind){
 }
 let L=null;
 function startPath(ui,j){fixDay();if(S.hearts<=0){noHearts(()=>startPath(ui,j));return}open({mode:'path',ui,j,q:genPath(ui,j)})}
-function startPractice(k){if(k==='mist'&&!S.mistakes.length)return;open({mode:'prac',kind:k,q:genPractice(k)})}
+function startPractice(k){if(k==='mist'&&!S.mistakes.length)return;if(k==='smart'&&!Object.keys(S.srs||{}).length&&!learnedCount())return;open({mode:'prac',kind:k,q:genPractice(k)})}
 function open(o){setTimeout(musicDuck,50);L=Object.assign({i:0,miss:0,first:0,sel:null,phase:'ans',combo:0},o);$('lesson').hidden=false;document.body.style.overflow='hidden';showEx()}
 function hearts(){$('lh').innerHTML=L.mode==='prac'?`<span style="color:var(--pu)">${I.dumb}</span>`:`${I.heart}<b>${S.hearts}</b>`}
 function showEx(){
@@ -1191,7 +1221,7 @@ function matchTap(m){
     if(!$('ex').querySelector('.mt:not(.done)')){L.first++;L.combo++;feedback(true,'')}}
   else{[a,m].forEach(x=>{x.classList.remove('on');x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),350)});L.m.a=null;sBad();L.miss++;L.combo=0}
 }
-function learn(lt){S.learned[lt]=(S.learned[lt]||0)+1;if(L&&L.mode==='prac')S.mistakes=S.mistakes.filter(x=>x!==lt)}
+function learn(lt){S.learned[lt]=(S.learned[lt]||0)+1;srsHit(lt,true);if(L&&L.mode==='prac')S.mistakes=S.mistakes.filter(x=>x!==lt)}
 function check(){
   const e=L.q[L.i];let ok,ans;
   if(e.t==='speak'){ok=L.score==null||L.score>=70;ans=e.it.lt;
@@ -1202,6 +1232,7 @@ function check(){
   else{ok=norm(L.built.map(k=>e.bank[k]).join(' '))===norm(e.s.lt);ans=e.s.lt}
   if(ok){if(!e.re)L.first++;L.combo++;if(e.w)learn(e.w.lt);if(e.t==='build')speak(e.s.lt)}
   else{L.miss++;L.combo=0;if(L.mode==='path'){S.hearts=Math.max(0,S.hearts-1);save()}
+    if(e.w)srsHit(e.w.lt,false);
     if(e.w&&!S.mistakes.includes(e.w.lt))S.mistakes=[e.w.lt,...S.mistakes].slice(0,30);
     if(!e.re)L.q.push(Object.assign({},e,{re:1,o:null,bank:null}))}
   if(e.o){const sel=$('ex').querySelector(`.opt[data-k="${L.sel}"]`);if(sel)sel.classList.add(ok?'right':'wrong');if(!ok){const c=$('ex').querySelector(`.opt[data-k="${e.o.indexOf(e.w)}"]`);if(c)c.classList.add('right')}L.fxEl=sel}
@@ -1234,12 +1265,12 @@ function finish(){
   fixDay();
   if(L.mode==='path'){const n=L.ui*PER+L.j;if(n===S.done)S.done++;S.q.lessons++;if(perfect){S.q.perfect++;S.perfects++}}
   else{S.q.practice++;S.hearts=Math.min(5,S.hearts+1)}
-  addXP(gain);
+  const got=addXP(gain),amb=5+(perfect?5:0);S.amber+=amb;const hd=hist();L.mode==='path'?hd.lessons++:hd.practice++;save();
   hideReact();
   $('bar').style.width='100%';
   showDone(L.mode==='path'?X('Lesson complete!','പാഠം പൂർത്തിയായി!'):X('Practice complete!','പരിശീലനം കഴിഞ്ഞു!'),
    perfect?X('Not a single mistake — amazing!','ഒരു തെറ്റുമില്ല — അതിഗംഭീരം!'):L.mode==='prac'?X('+1 heart earned back','+1 ഹൃദയം തിരികെ കിട്ടി'):X('Getting better every day!','ഓരോ ദിവസവും മെച്ചപ്പെടുന്നു!'),
-   [[X('XP earned','XP നേടി'),'+'+gain,'var(--y2)'],[X('Accuracy','കൃത്യത'),acc+'%','var(--g)'],[X('Streak','തുടർച്ച'),S.streak+' '+X(S.streak===1?'day':'days','ദിവസം'),'#ff8a00']]);
+   [[X('XP earned','XP നേടി'),'+'+got,'var(--y2)'],[X('Amber','ആമ്പർ'),'+'+amb,'var(--am)'],[X('Accuracy','കൃത്യത'),acc+'%','var(--g)'],[X('Streak','തുടർച്ച'),S.streak+' '+X(S.streak===1?'day':'days','ദിവസം'),'#ff8a00']]);
 }
 function showDone(h,p,tl){
   const d=$('done');
@@ -1348,12 +1379,122 @@ function confetti(){
    cx.globalAlpha=1}
  function loop(t){if(!document.hidden)draw(t);requestAnimationFrame(loop)}
  addEventListener('resize',size);size();RM()?draw(0):requestAnimationFrame(loop);}
+/* =============== SMART REVIEW · HISTORY · SHOP · REMINDER · BACKUP =============== */
+const IV=[0,1,2,4,7,15,30];                         // days until next review, by box
+const dParse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const dBetween=(a,b)=>Math.round((dParse(b)-dParse(a))/864e5);
+const shiftDay=(s,n)=>{const d=dParse(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function hist(k=day()){S.hist=S.hist||{};return S.hist[k]=S.hist[k]||{xp:0,lessons:0,practice:0,nw:0,ok:0,bad:0}}
+function trimHist(){const ks=Object.keys(S.hist||{});if(ks.length>120)ks.sort((a,b)=>dParse(a)-dParse(b)).slice(0,ks.length-120).forEach(k=>delete S.hist[k])}
+/* one answer about one word: right moves it up a box (once a day), wrong drops it */
+function srsHit(lt,ok){
+  if(!BYLT[lt])return;S.srs=S.srs||{};let r=S.srs[lt];const t=day();
+  if(!r){r=S.srs[lt]={b:0,due:t,ok:0,bad:0,last:''};if(ok)hist().nw++}
+  const h=hist();
+  if(ok){r.ok++;h.ok++;if(r.last!==t||r.b===0){r.b=Math.min(6,r.b+1);r.due=shiftDay(t,IV[r.b])}}
+  else{r.bad++;h.bad++;r.b=Math.max(1,r.b-2);r.due=t}
+  r.last=t;
+}
+/* strength 0–100: box level, fading once a word is overdue */
+function strength(lt){const r=S.srs?.[lt];if(!r)return 0;const base=Math.round(r.b/6*100),od=dBetween(r.due,day());
+  if(od<=0)return Math.max(base,r.b?15:0);return Math.max(10,Math.round(base*Math.max(.35,1-od/(IV[r.b]*2+2))))}
+const dueWords=()=>Object.keys(S.srs||{}).filter(lt=>BYLT[lt]&&dBetween(S.srs[lt].due,day())>=0)
+  .sort((a,b)=>strength(a)-strength(b));
+function genSmart(){
+  const pool=poolWords(),due=dueWords();
+  let ws=due.slice(0,8).map(l=>BYLT[l]);
+  if(ws.length<8){const weak=Object.keys(S.srs||{}).filter(l=>BYLT[l]&&!due.includes(l)).sort((a,b)=>strength(a)-strength(b)).map(l=>BYLT[l]);ws=ws.concat(weak).slice(0,8)}
+  if(ws.length<4)ws=ws.concat(shuf(pool.filter(w=>!ws.includes(w)))).slice(0,6);
+  const q=shuf(ws.flatMap(w=>{const st=strength(w.lt);return st<40?[{t:'mean',w,pool},{t:w.p?'pic':'say',w,pool}]:[{t:pick(['say','listen','mean']),w,pool}]}))
+    .map(e=>e.t==='listen'&&!hasVoice()?Object.assign(e,{t:'mean'}):e).slice(0,12);
+  return q.concat({t:'match',set:shuf(ws).slice(0,4)});
+}
+/* streak freeze: used automatically for days you missed */
+function useFreeze(){
+  const miss=dBetween(S.last,day())-1;
+  if(miss>0&&(S.freeze||0)>=miss){S.freeze-=miss;S.frozen=S.frozen||[];for(let k=1;k<=miss;k++)S.frozen.push(day(-k));S.frozen=S.frozen.slice(-30);S.last=day(-1);S.frozeMsg=miss}
+  else S.streak=0;
+}
+const boostLeft=()=>Math.max(0,Math.ceil(((S.boost||0)-Date.now())/60000));
+/* ---------- widgets & sections ---------- */
+function wReview(){const n=dueWords().length;return `<div class="card w"><h3>${X('Smart review','സ്മാർട്ട് റിവ്യൂ')} <a data-go="practice">${X('Open','തുറക്കുക')}</a></h3>
+  <div class="revrow"><b>${n}</b><span>${n?X(n===1?'word is ready to review':'words are ready to review',n+' വാക്കുകൾ ആവർത്തിക്കാൻ തയ്യാർ'):learnedCount()?X('All caught up — nothing due today','ഇന്ന് ആവർത്തിക്കാൻ ഒന്നുമില്ല'):X('Finish a lesson to start','ഒരു പാഠം പൂർത്തിയാക്കി തുടങ്ങൂ')}</span></div>
+  ${n?`<button class="btn sm" data-pr="smart">${X('Review now','ഇപ്പോൾ ആവർത്തിക്കുക')}</button>`:''}</div>`}
+let wf='all';
+function wordsSection(){
+  const all=ALL.filter(w=>S.srs?.[w.lt]||S.learned[w.lt]),due=new Set(dueWords());
+  const list=(wf==='weak'?all.filter(w=>strength(w.lt)<50):wf==='due'?all.filter(w=>due.has(w.lt)):wf==='new'?ALL.filter(w=>!S.srs?.[w.lt]&&!S.learned[w.lt]):ALL)
+    .slice().sort((a,b)=>wf==='all'?0:strength(a.lt)-strength(b.lt));
+  const lab={all:X('All','എല്ലാം'),due:X('Due','ആവർത്തിക്കാൻ'),weak:X('Weak','ദുർബലം'),new:X('Not learned','പഠിക്കാത്തവ')};
+  return `<h2 class="sec">${X('My words','എന്റെ വാക്കുകൾ')} · ${all.length} / ${ALL.length}</h2>
+  <div class="seg wfseg">${Object.keys(lab).map(k=>`<button data-wf="${k}" class="${wf===k?'on':''}">${lab[k]}</button>`).join('')}</div>
+  <div class="words">${list.map(w=>{const st=strength(w.lt),r=S.srs?.[w.lt],lv=st>=75?'s':st>=45?'m':st>0?'l':'';
+    return `<button class="wd ${st||S.learned[w.lt]?'':'new'}" data-say="${esc(w.lt)}"><b>${esc(w.lt)}</b><span>${esc(M(w))}</span><span class="sbar ${lv}"><i style="width:${st}%"></i></span>${r&&due.has(w.lt)?`<em class="duetag">${X('due','ആവർത്തിക്കാൻ')}</em>`:''}</button>`}).join('')||`<p class="note">${X('Nothing here yet','ഇവിടെ ഇനിയും ഒന്നുമില്ല')}</p>`}</div>
+  <p class="note">${X('Tap a word to hear it · the bar is how strong the word is in your memory. Words fade if you don\'t review them, and Smart review brings them back at the right time.','വാക്കിൽ തൊട്ടാൽ ഉച്ചാരണം കേൾക്കാം · വര = ഓർമ്മയിലെ ശക്തി. ആവർത്തിക്കാത്ത വാക്കുകൾ മങ്ങും; സ്മാർട്ട് റിവ്യൂ ശരിയായ സമയത്ത് തിരികെ കൊണ്ടുവരും.')}</p>`;
+}
+function weekReport(){
+  const wk=X('Sun Mon Tue Wed Thu Fri Sat','ഞാ തി ചൊ ബു വ്യാ വെ ശ').split(' ');
+  const rows=[...Array(7)].map((_,k)=>{const o=k-6,key=day(o),h=(S.hist||{})[key]||{};return {l:wk[dParse(key).getDay()],xp:h.xp||0,t:o===0}});
+  const sum=(a,b,f)=>{let n=0;for(let o=a;o<=b;o++){const h=(S.hist||{})[day(o)];if(h)n+=f(h)}return n};
+  const tw=sum(-6,0,h=>h.xp),lw=sum(-13,-7,h=>h.xp),les=sum(-6,0,h=>h.lessons+h.practice),nw=sum(-6,0,h=>h.nw),ok=sum(-6,0,h=>h.ok),bad=sum(-6,0,h=>h.bad);
+  const mx=Math.max(S.goal,...rows.map(r=>r.xp)),acc=ok+bad?Math.round(ok/(ok+bad)*100):null;
+  const ranked=Object.keys(S.srs||{}).filter(l=>BYLT[l]).sort((a,b)=>strength(b)-strength(a));
+  const chip=l=>`<button class="chip" data-say="${esc(l)}">${esc(l)}</button>`;
+  const diff=tw-lw;
+  return `<h2 class="sec">${X('Weekly report','ആഴ്ചത്തെ റിപ്പോർട്ട്')}</h2>
+  <div class="card report">
+   <div class="rhead"><div><b>${tw} XP</b><span>${X('in the last 7 days','കഴിഞ്ഞ 7 ദിവസം')}</span></div><em class="${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} ${Math.abs(diff)} ${X('vs the week before','മുൻ ആഴ്ചയെക്കാൾ')}</em></div>
+   <div class="bars">${rows.map(r=>`<div class="${r.t?'t':''}"><span>${r.xp||''}</span><i style="height:${Math.round(r.xp/mx*100)}%"></i><small>${r.l}</small></div>`).join('')}<hr style="bottom:calc(24px + (100% - 48px) * ${(S.goal/mx).toFixed(3)})" title="${X('Daily goal','ലക്ഷ്യം')}"></div>
+   <div class="rstats"><div><b>${les}</b><span>${X('sessions','സെഷനുകൾ')}</span></div><div><b>${nw}</b><span>${X('new words','പുതിയ വാക്കുകൾ')}</span></div><div><b>${acc==null?'–':acc+'%'}</b><span>${X('accuracy','കൃത്യത')}</span></div><div><b>${dueWords().length}</b><span>${X('due now','ഇപ്പോൾ ആവർത്തിക്കാൻ')}</span></div></div>
+   ${ranked.length?`<div class="rwords"><div><small>${X('Strongest','ഏറ്റവും ശക്തം')}</small>${ranked.slice(0,4).map(chip).join('')}</div><div><small>${X('Needs work','ശ്രദ്ധ വേണം')}</small>${ranked.slice(-4).reverse().map(chip).join('')}</div></div>`:''}
+  </div>`;
+}
+const SHOP=()=>[
+  {id:'freeze',ic:'<b style="font-size:28px">❄</b>',c:'#4fb3ff',t:X('Streak freeze','സ്ട്രീക്ക് ഫ്രീസ്'),d:X(`Protects your streak for one missed day. Used automatically. You own ${S.freeze||0} of 2.`,`ഒരു ദിവസം വിട്ടുപോയാൽ തുടർച്ച സംരക്ഷിക്കും. സ്വയം ഉപയോഗിക്കും. കയ്യിൽ ${S.freeze||0} / 2.`),p:50,off:(S.freeze||0)>=2,why:X('Full','നിറഞ്ഞു')},
+  {id:'hearts',ic:I.heart,c:'var(--r)',t:X('Refill hearts','ഹൃദയങ്ങൾ നിറയ്ക്കുക'),d:X(`Back to 5 hearts right now. You have ${S.hearts}.`,`ഇപ്പോൾ തന്നെ 5 ഹൃദയങ്ങൾ. കയ്യിൽ ${S.hearts}.`),p:REFILL,off:S.hearts>=5,why:X('Full','നിറഞ്ഞു')},
+  {id:'boost',ic:I.bolt,c:'var(--peri)',t:X('Double XP · 15 min','ഇരട്ട XP · 15 മിനിറ്റ്'),d:boostLeft()?X(`Active — ${boostLeft()} min left`,`സജീവം — ${boostLeft()} മിനിറ്റ് ബാക്കി`):X('Every lesson, practice and game gives twice the XP.','എല്ലാ പാഠത്തിനും കളിക്കും ഇരട്ട XP.'),p:40,off:boostLeft()>0,why:X('Active','സജീവം')}];
+function shopSection(){return `<h2 class="sec" id="shop">${X('Shop','കട')} <span class="c-am shopbal">${I.am} ${S.amber}</span></h2>
+  <div class="shop">${SHOP().map(s=>`<div class="card sitem"><span class="sic" style="--c:${s.c}">${s.ic}</span><div><b>${s.t}</b><span>${s.d}</span></div><button class="btn sm gold" data-buy="${s.id}" ${s.off||S.amber<s.p?'disabled':''}>${s.off?s.why:`${I.am} ${s.p}`}</button></div>`).join('')}</div>
+  <p class="note" style="margin-top:12px">${X('Earn amber: 5 per lesson (+5 if perfect), 10 per quest, 30 from the daily chest.','ആമ്പർ നേടാം: ഓരോ പാഠത്തിനും 5 (പിഴവില്ലെങ്കിൽ +5), ദൗത്യത്തിന് 10, പെട്ടിയിൽ 30.')}</p>`}
+function buy(id){const s=SHOP().find(x=>x.id===id);if(!s||s.off||S.amber<s.p)return;S.amber-=s.p;
+  if(id==='freeze')S.freeze=(S.freeze||0)+1;if(id==='hearts')S.hearts=5;if(id==='boost')S.boost=Date.now()+15*60000;
+  save();sCoin();sparks(document.querySelector(`[data-buy="${id}"]`),14);toast(X('Bought: ','വാങ്ങി: ')+s.t);render()}
+function extraSettings(){return `
+   <div class="set"><div><b>${X('Daily reminder','ദിവസ ഓർമ്മപ്പെടുത്തൽ')}</b><small class="sub">${X('Adds a repeating event with an alert to your iPad Calendar','iPad കലണ്ടറിൽ ദിവസേന അലേർട്ട് ചേർക്കും')}</small></div><div class="seg"><input type="time" id="remt" value="${esc(S.rem||'19:00')}" aria-label="${X('Reminder time','സമയം')}"><button id="remind">${X('Add to Calendar','കലണ്ടറിൽ ചേർക്കുക')}</button></div></div>
+   <div class="set"><div><b>${X('Backup','ബാക്കപ്പ്')}</b><small class="sub">${X('Save your progress as a file, or load it back on another device','പുരോഗതി ഫയലായി സൂക്ഷിക്കാം, വീണ്ടും ലോഡ് ചെയ്യാം')}</small></div><div class="seg"><button id="backup">${X('Save file','ഫയൽ സൂക്ഷിക്കുക')}</button><button id="restore">${X('Restore','തിരികെ ലോഡ്')}</button><input type="file" id="restfile" accept=".json,application/json" hidden></div></div>`}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function reminderICS(){
+  const [hh,mm]=(S.rem||'19:00').split(':'),d=new Date(),p=n=>String(n).padStart(2,'0');
+  const st=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(hh)}${p(mm)}00`,now=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gandras//Lithuanian//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:gandras-daily-${now}@gandras`,`DTSTAMP:${now}`,
+    `DTSTART:${st}`,'DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:🐦 Gandras — keep your streak!','DESCRIPTION:5 minutes of Lithuanian today. Labas!',
+    'URL:https://smokichickz.github.io/gandras/','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time for Lithuanian!','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
+function doRestore(file){const fr=new FileReader();fr.onload=()=>{try{const v=JSON.parse(fr.result),s=v&&v.gandras==='backup'?v.S:v;
+  if(!s||typeof s.xp!=='number'||typeof s.done!=='number')throw 0;
+  modal(X('Restore this backup?','ഈ ബാക്കപ്പ് ലോഡ് ചെയ്യണോ?'),X(`It has ${s.xp} XP and ${s.done} lessons. Your current progress on this device will be replaced.`,`${s.xp} XP, ${s.done} പാഠങ്ങൾ. ഈ ഉപകരണത്തിലെ ഇപ്പോഴത്തെ പുരോഗതി മാറ്റിസ്ഥാപിക്കും.`),
+    X('Restore','ലോഡ് ചെയ്യുക'),()=>{S=Object.assign(JSON.parse(JSON.stringify(D)),s);srsInit();save();closeModal();toast(X('Progress restored','പുരോഗതി തിരികെ വന്നു'));render()},X('Cancel','റദ്ദാക്കുക'),closeModal)}
+  catch(e){toast(X('That file is not a Gandras backup','ഇത് Gandras ബാക്കപ്പ് അല്ല'))}};fr.readAsText(file)}
+/* first run of this version: turn the old "times correct" counts into review boxes */
+function srsInit(){S.srs=S.srs||{};S.hist=S.hist||{};S.freeze=S.freeze||0;S.frozen=S.frozen||[];
+  for(const [lt,c] of Object.entries(S.learned||{}))if(BYLT[lt]&&!S.srs[lt]){const b=Math.min(3,Math.ceil(c/2));S.srs[lt]={b,due:day(),ok:c,bad:0,last:''}}
+  for(const lt of S.mistakes||[])if(S.srs[lt]){S.srs[lt].b=Math.max(1,S.srs[lt].b-1)}
+  trimHist()}
+$('page').addEventListener('click',e=>{const t=e.target;let b;
+  if(b=t.closest('[data-buy]')){buy(b.dataset.buy);return}
+  if(b=t.closest('[data-wf]')){wf=b.dataset.wf;sTap();const y=scrollY;render();scrollTo(0,y);return}
+  if(t.closest('#remind')){const v=$('remt')?.value||'19:00';S.rem=v;save();dl('gandras-reminder.ics',reminderICS(),'text/calendar');toast(X('Open the file to add it to Calendar','ഫയൽ തുറന്ന് കലണ്ടറിൽ ചേർക്കൂ'));return}
+  if(t.closest('#backup')){dl(`gandras-backup-${day()}.json`,JSON.stringify({gandras:'backup',v:3,at:new Date().toISOString(),S}),'application/json');toast(X('Backup saved','ബാക്കപ്പ് സൂക്ഷിച്ചു'));return}
+  if(t.closest('#restore')){$('restfile')?.click();return}
+});
+$('page').addEventListener('change',e=>{if(e.target.id==='restfile'&&e.target.files[0])doRestore(e.target.files[0]);if(e.target.id==='remt'){S.rem=e.target.value;save()}});
+
 /* =============== BOOT =============== */
 function boot(d){
-  load();if(d&&d.S)S=Object.assign(S,d.S);
+  load();if(d&&d.S)S=Object.assign(S,d.S);srsInit();
   S.q=S.q||{};S.hi=Object.assign({speed:0,tf:0,mem:0},S.hi);if(!S.lang)S.lang='en';if(S.music===undefined)S.music=true;fixDay();save();
   window.claude?.hot?.snapshot?.(()=>({S}));
   route();
+  if(S.frozeMsg){const fm=S.frozeMsg;setTimeout(()=>toast(X(`Streak freeze used for ${fm} missed day${fm>1?'s':''} — your streak is safe!`,`${fm} ദിവസത്തേക്ക് ഫ്രീസ് ഉപയോഗിച്ചു — തുടർച്ച സുരക്ഷിതം!`)),900);delete S.frozeMsg;save()}
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
